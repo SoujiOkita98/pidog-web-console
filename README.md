@@ -3,6 +3,10 @@
 A web page to drive a [SunFounder PiDog](https://github.com/sunfounder/pidog):
 live camera, every sensor, walking, 24 actions, speech and lights on one screen.
 
+![The console: camera picture on the left, the dog's state, sensors and log on the right, all controls below](docs/console.png)
+
+*The console running on the simulated dog, with a photo from a real PiDog's camera.*
+
 It is built for two kinds of operator: a person, and an AI agent that looks at
 the screen and clicks. Every control is one labelled click, and the page always
 says what the dog is doing, whether a control is available, and how the last
