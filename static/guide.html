@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PiDog Console — Operator Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: Barlow; font-weight: 400; src: url(/vendor/barlow-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: Barlow; font-weight: 500; src: url(/vendor/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(/vendor/barlow-latin-600-normal.woff2) format("woff2"); }
+  :root {
+    --bg: #050607; --panel: #0f1214; --panel-2: #1b1e21; --line: #22262a; --line-2: #3a4046;
+    --text: #e6e9eb; --dim: #a3a9af; --faint: #7d848b; --accent: #fff;
+    --ok: #5fd38d; --bad: #ff5a4a; --warn: #f0b849;
+    --mono: Barlow, sans-serif; --sans: Barlow, "Bahnschrift", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 28px 60px; }
+  .top { display: flex; align-items: center; gap: 16px; }
+  .top a { margin-left: auto; color: var(--accent); font-weight: 600; text-decoration: none;
+           border: 1px solid var(--accent); border-radius: 6px; padding: 6px 14px; }
+  h1 { font-size: 34px; font-weight: 400; margin: 0; }
+  h2 { font-size: 21px; font-weight: 500; color: var(--accent);
+       margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+  h3 { font-size: 16px; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 24px; }
+  li { margin: 4px 0; }
+  b { color: #fff; }
+  code, .k { font-weight: 500; font-size: 15px; background: var(--panel-2);
+             border-radius: 4px; padding: 1px 6px; }
+  .lead { color: var(--dim); font-size: 16px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .box.loop { border-color: var(--accent); }
+  .box.safety { border-color: var(--bad); }
+  .box.loop ol { font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; font-size: 14px; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  .ok { color: #4ade80; font-weight: 600; }
+  .bad { color: #f87171; font-weight: 600; }
+  .warn { color: #fbbf24; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <h1>PiDog Console — Operator Guide</h1>
+  <a href="/" id="back-link">Back to console</a>
+</div>
+
+<h2>1. How to operate</h2>
+<div class="box loop">
+  <ol>
+    <li><b>Look</b> at the picture and the state of the dog: the big word is its posture, the line under it says what is allowed.</li>
+    <li><b>Give one command:</b> type a line in the <b>Command</b> box and press Enter, or click one control.</li>
+    <li><b>Wait until <i>Now</i> says Idle.</b> While the dog works, <i>Now</i> shows the task, the step and the expected time: <span class="k">step 2/3 · 3.1 s of ~4.5 s</span>.</li>
+    <li><b>Read <i>Last result</i>:</b> <span class="ok">OK</span> it worked, <span class="warn">STOPPED</span> an E-STOP ended it, <span class="bad">FAILED</span> it did not work, with the reason.</li>
+  </ol>
+  <p>Start with <b>ENGAGE</b> (or a line that begins with <span class="k">engage;</span>): <b>the dog stands up</b>. End with <b>STANDBY</b>, the same button: it lies down and the motors go off.</p>
+  <p><b>E-STOP</b>, the red button or the Space key, stops everything at once: movement, speech, following and the rest of a command line. In a text box Space types a space unless the box is empty; there, type <span class="k">stop</span>. The dog stays engaged afterwards.</p>
+  <p>Commands are refused, not queued, while the dog is busy. Speech, sounds, lights, E-STOP and STANDBY always work.</p>
+</div>
+
+<h2>2. Command words</h2>
+<p><span class="k">;</span> means then, <span class="k">&amp;</span> means at the same time (one movement plus speech, sounds or lights). Up to 12 steps:</p>
+<div class="box"><p><span class="k">engage; look face; say Hello, nice to meet you &amp; wag tail; sit; high five</span></p></div>
+<p>The whole line is checked first; if a word is wrong, nothing runs. The steps appear over the picture: white dot done, ring running, grey not started, <span class="bad">red</span> where it ended. A line ends at the first step that fails. Keep lines short near people and objects, because you can't look between steps.</p>
+<table>
+  <tr><th>Type</th><th>What it does</th></tr>
+  <tr><td>any action in section 3</td><td>for example <span class="k">nod</span></td></tr>
+  <tr><td>engage / standby</td><td>stand up and power the motors / lie down and release them</td></tr>
+  <tr><td>forward 2 · back 2 · left 1 · right 1</td><td>walk or turn 1-5 steps</td></tr>
+  <tr><td>turn left 45 · turn right 90</td><td>turn by a measured angle, up to 180</td></tr>
+  <tr><td>head left 30 · head right 30 · head up 15 · head down 15</td><td>point the head at that angle</td></tr>
+  <tr><td>turn to head · turn to face · turn to sound</td><td>turn the body toward where the head points, a face or a sound</td></tr>
+  <tr><td>head tilt left 20 · head tilt right 20</td><td>tilt the head sideways, up to 30; any other look levels it</td></tr>
+  <tr><td>head center</td><td>look straight ahead</td></tr>
+  <tr><td>scan</td><td>sweep the head left to right; reports distances and faces, and marks them on Around</td></tr>
+  <tr><td>look face</td><td>point the head at the nearest face</td></tr>
+  <tr><td>look sound</td><td>point the head at the last sound</td></tr>
+  <tr><td>follow face · follow off</td><td>keep the head on the nearest face as it moves / stop that</td></tr>
+  <tr><td>say Hello there</td><td>speak, English or Chinese</td></tr>
+  <tr><td>sound woohoo · sound growl · sound angry · sound confused · sound snore</td><td>play a sound without moving</td></tr>
+  <tr><td>light blue · light red boom · light off</td><td>light strip; styles breath, boom, steady</td></tr>
+  <tr><td>speed normal · speed slow · speed careful</td><td>walking speed: 1.5, 2.9 or 5.3 seconds per step</td></tr>
+  <tr><td>wait 2</td><td>do nothing for up to 10 seconds</td></tr>
+  <tr><td>hush</td><td>stop talking</td></tr>
+  <tr><td>stop</td><td>E-STOP; also stops talking and cancels a running command line</td></tr>
+</table>
+
+<h2>3. Actions</h2>
+<table>
+  <tr><td>Any posture</td><td><b>Sit</b> sits down<br><b>Stand</b> stands up<br><b>Lie down</b> lies down, motors stay on<br><b>Wag tail</b> wags its tail<br><b>Bark</b> one bark with a head jerk<br><b>Pant</b> panting sound, head bobs<br><b>Shake head</b> shakes its head: no</td></tr>
+  <tr><td>Sits first</td><td><b>Shake hands</b> holds out a front paw and shakes<br><b>High five</b> raises a front paw and taps down<br><b>Nod</b> nods twice: yes<br><b>Lick hand</b> lifts a paw and licks it<br><b>Scratch</b> scratches with a front paw<br><b>Think</b> tilts its head for a second<br><b>Surprise</b> jumps back, startled<br><b>Alert</b> sits up and looks left, then right<br><b>Fluster</b> quick nervous head shakes<br><b>Shuffle feet</b> shuffles its front feet<br><b>Stretch neck</b> rolls and stretches its neck<br><b>Howl</b> howls with its head up</td></tr>
+  <tr><td>Stands first</td><td><b>Push-up</b> does a push-up<br><b>Stretch</b> stretches its front legs<br><b>Twist body</b> twists its body, ends sitting<br><b>Bark hard</b> lunges forward with a loud bark</td></tr>
+  <tr><td>Lies down first</td><td><b>Doze off</b> lies down and breathes slowly</td></tr>
+</table>
+
+<h2>4. The controls</h2>
+<table>
+  <tr><td>Picture</td><td>Click a point: the head turns to put it in the centre. White boxes are faces it detected; turned or dark faces are missed, so trust the picture too. If it freezes, click <b>Reload video</b>. "No video" says why; without a camera, don't walk the dog.</td></tr>
+  <tr><td>Say</td><td>Type a sentence, press Enter: the dog says it, English or Chinese, up to 200 characters. Works in standby. While it talks, the button reads <b>Stop talking</b>.</td></tr>
+  <tr><td>Move</td><td>One click walks the chosen <b>1, 3 or 5 steps</b>. The dog can't turn on the spot: every turn walks a forward curve. Left 45° to Turn 180° measure the angle with the gyro. <b>Turn to</b> Head, Face or Sound turns the body that way.</td></tr>
+  <tr><td>Head</td><td>15° a click; the words beside Head say where it points now. Limits: 80° left or right, 30° up or down, but only 5° down while sitting. Tilt is sideways; click it again to level.</td></tr>
+  <tr><td>Follow face</td><td>Keeps the head on the nearest face as it moves. The body stays still. Click again, or use any other head control, to stop.</td></tr>
+  <tr><td>Scan around</td><td>Sweeps the head left to right in about 6 s. <i>Last result</i> lists the distance in 7 directions and any faces; Around shows them as dots until the body moves.</td></tr>
+  <tr><td>Speed</td><td>Seconds per step. Normal 1.5 is the maker's own walking speed; prefer it.</td></tr>
+  <tr><td>Lights</td><td>Pick a colour, and a style: Breath slow pulse, Boom flash, Steady constant.</td></tr>
+</table>
+
+<h2>5. The readings</h2>
+<table>
+  <tr><td>Distance</td><td>Centimetres to what is straight ahead of the <b>head</b>. Red below 20 cm. <b>&gt;290</b>: nothing within about 3 m. "—": no reading. Soft or slanted surfaces make it jump, so look twice.</td></tr>
+  <tr><td>Around</td><td>The dog from above, 3 m to the rim. Up is where the body faces. Wedge: camera view. White line: the distance reading. White dots: the last scan, open rings where it was clear. Green ring: a face, direction only. Amber arrow: a sound. Empty means not measured, not free.</td></tr>
+  <tr><td>Heading</td><td>Where the body faces, left or right of the direction at the last <b>Reset heading</b>. It drifts slowly.</td></tr>
+  <tr><td>Sound</td><td>Direction of the last loud sound, clockwise: 0° ahead, 90° right, 180° behind, 270° left.</td></tr>
+  <tr><td>Touch</td><td>Back or Front of the head, or a stroke between them.</td></tr>
+  <tr><td>Upright</td><td>Yes, or <span class="bad">FALLEN</span>: the dog stops by itself; click STANDBY and ask a person to set it upright. A strong lean is added as "tilted".</td></tr>
+  <tr><td>Battery</td><td>Red below 20%: stop and ask for a charge.</td></tr>
+  <tr><td>Posture</td><td>The last commanded posture. The legs don't report their real position; check Upright.</td></tr>
+  <tr><td>Noticed</td><td>What the dog felt, heard and saw, newest first. Short events stay here between your looks.</td></tr>
+  <tr><td>Log</td><td>Every command ("you") and answer ("dog"), newest first, 200 lines, scroll to read back.</td></tr>
+</table>
+
+<h2>6. What the dog does by itself for safety</h2>
+<ul>
+  <li><b>Obstacle:</b> before every step forward or turning it checks the distance and refuses below 20 cm. <b>Walking backward is not checked</b>, and neither are table edges or stairs: it can't see them.</li>
+  <li><b>Fallen over:</b> it stops, and refuses to move until it is on its feet again.</li>
+  <li><b>Lost link:</b> if this page is silent for 2 s while the dog moves, it stops.</li>
+  <li><b>One driver:</b> only one tab controls the dog; others say Viewer, where only E-STOP works.</li>
+</ul>
+
+<h2>7. Examples</h2>
+<h3>Find a person and greet them</h3>
+<ol>
+  <li><span class="k">engage; scan</span>. No faces? <span class="k">turn left 180; scan</span>.</li>
+  <li><span class="k">look face; turn to face</span>, then <span class="k">forward 1</span> until Distance is about 40 cm.</li>
+  <li><span class="k">look face; say Hello, nice to meet you &amp; wag tail; high five; follow face</span></li>
+</ol>
+<h3>React like a dog</h3>
+<p>Read <i>Noticed</i> each time you look. Touched → <span class="k">wag tail &amp; light pink</span>. Heard a sound → <span class="k">look sound; head tilt left 20</span>. A face appeared → <span class="k">follow face; wag tail &amp; sound woohoo</span>. Picked up → <span class="k">sound confused</span>.</p>
+<h3>Cross a room</h3>
+<p>Face the goal, click <b>Reset heading</b>, then <span class="k">forward 3</span> at a time. Look after each one; correct with Left 45° or Right 45°. Below 50 cm take single steps.</p>
+
+<h2>8. When something is wrong</h2>
+<table>
+  <tr><td>Grey outlined buttons</td><td>Locked. Click one and a red line says why: ENGAGE first, or wait for Idle.</td></tr>
+  <tr><td>"blocked: obstacle"</td><td>Something is within 20 cm ahead. Back up, or turn the head to look.</td></tr>
+  <tr><td>"nothing was moving"</td><td>Your E-STOP arrived after the command had already ended.</td></tr>
+  <tr><td>"got NO REPLY"</td><td>The server did not take the click. Try another control.</td></tr>
+  <tr><td>OFFLINE</td><td>The page reconnects by itself. Nothing you click is sent, E-STOP included.</td></tr>
+</table>
+
+<h2>9. Keys, for people</h2>
+<p>Hold <span class="k">W</span> <span class="k">A</span> <span class="k">S</span> <span class="k">D</span> or a Move button to keep walking; release and it stops within about 0.4 s. Arrow keys move the head, <span class="k">R</span> centers it, <span class="k">/</span> jumps to Command, <span class="k">Space</span> is E-STOP, <span class="k">Esc</span> closes this guide.</p>
+
+</div>
+<script>
+  // inside the console's overlay the "Close guide" button is the way back
+  if (window.self !== window.top) {
+    document.getElementById("back-link").hidden = true;
+    // Space and Esc must work here too: pass them to the console
+    window.addEventListener("keydown", (e) => {
+      if ((e.key !== " " && e.key !== "Escape") || e.repeat) return;
+      e.preventDefault();
+      window.parent.dispatchEvent(new KeyboardEvent("keydown", { key: e.key }));
+    });
+  }
+</script>
+</body>
+</html>

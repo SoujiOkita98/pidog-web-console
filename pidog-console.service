@@ -1,0 +1,20 @@
+[Unit]
+Description=PiDog web console
+After=network-online.target
+Wants=network-online.target
+
+# deploy.sh fills in @USER@ and @HOME@
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@HOME@/pidog-console
+EnvironmentFile=-/etc/pidog-console.env
+# the system python3 is the one with pidog and vilib
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=12
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PiDog Console</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="app" id="main">
+
+  <!-- CAMERA: click a point to aim the head -->
+  <section class="stage" id="stage" aria-label="Camera. Click a point to turn the head toward it">
+    <div class="view" id="view">
+    <img id="video" alt="Live camera view from the dog's head camera">
+    <div id="video-off" class="video-off">
+      <strong>No video</strong>
+      <span id="video-off-reason">Waiting for the server to report camera status.</span>
+    </div>
+    <div id="faces" class="faces"></div>
+    </div>
+    <span class="hint">Click the picture to look there</span>
+    <button class="btn-text reload" id="video-reload" aria-label="Reload video: open the camera picture again">Reload video</button>
+    <span class="mock" id="hud-mock" hidden>MOCK, no real dog</span>
+    <div class="obstacle-note" id="hud-obstacle" hidden></div>
+    <ol class="timeline" id="timeline" aria-label="Steps of the command line" hidden></ol>
+  </section>
+
+  <!-- STATE -->
+  <section class="state" aria-label="State of the dog">
+    <div class="top-line">
+      <span class="led off" id="led" aria-hidden="true"></span><span id="bar-link">Disconnected</span>
+      <span class="stale" id="st-updated"></span>
+      <button class="btn-text" id="btn-guide" aria-label="Open the operator guide">Guide</button>
+    </div>
+    <div class="unit">
+      <svg class="wire" id="wire" data-posture="" viewBox="0 0 100 74" aria-hidden="true">
+          <line class="ground" x1="6" y1="68" x2="94" y2="68"/>
+          <g class="p-stand"><path d="M24 30h46l4 5v9H24z"/><path d="M30 44l-5 11 4 13M36 44l-3 11 4 13M64 44l-5 11 4 13M70 44l-3 11 4 13"/><path d="M72 32l4-14h12l5 6v6H79"/><path d="M78 18l1-7 5 7"/><path d="M24 31L11 20"/><circle cx="86" cy="24" r="1.6"/></g>
+          <g class="p-sit"><path d="M26 55l30-30 9 8-28 28z"/><path d="M57 38l5 13-2 17M62 36l6 14-1 18"/><path d="M32 58l14 0 6 10H30"/><path d="M58 27l5-14h12l5 6v6H66"/><path d="M65 13l1-7 5 7"/><path d="M26 56L12 50"/><circle cx="73" cy="19" r="1.6"/></g>
+          <g class="p-lie"><path d="M22 48h48l4 4v8H22z"/><path d="M28 60l-7 8h16M62 60l8 8h16"/><path d="M72 50l4-13h12l5 6v6H79"/><path d="M78 37l1-7 5 7"/><path d="M22 49L9 41"/><circle cx="86" cy="43" r="1.6"/></g>
+        </svg>
+      <div>
+        <h1 id="st-posture">—</h1>
+        <p><b id="st-control">—</b> <span class="gate" id="gate">Connecting to server…</span></p>
+      </div>
+    </div>
+    <div class="outcome">
+      <span class="k">Now</span><p class="now" id="st-now-line"><b id="st-now">Idle</b> <span id="st-progress-text"></span></p>
+      <span class="k">Last result</span><p class="last"><b id="st-last-badge">—</b> <span id="st-last-text">No command yet</span> <i id="st-last-age"></i></p>
+      <p class="sent" id="st-sent" hidden></p>
+      <div class="progress" id="st-progress" role="progressbar" aria-label="Progress of the current command" aria-valuemin="0" aria-valuemax="100"><div id="st-progress-fill"></div></div>
+    </div>
+    <div class="readings">
+      <div class="gauges">
+        <figure class="gauge" id="tile-dist">
+          <svg viewBox="0 0 132 116" aria-hidden="true"><path class="g-back" d="M21.6 99.3A58 58 0 1 1 110.4 99.3"/><path class="g-arc" id="g-dist" pathLength="100" d="M21.6 99.3A58 58 0 1 1 110.4 99.3"/></svg>
+          <div class="g-text"><b id="s-dist">—</b><span id="s-dist-unit"></span></div><figcaption>Distance</figcaption></figure>
+        <figure class="gauge" id="tile-batt">
+          <svg viewBox="0 0 132 116" aria-hidden="true"><path class="g-back" d="M21.6 99.3A58 58 0 1 1 110.4 99.3"/><path class="g-arc" id="g-batt" pathLength="100" d="M21.6 99.3A58 58 0 1 1 110.4 99.3"/></svg>
+          <div class="g-text"><b id="s-batt">—</b><span id="s-batt-v"></span></div><figcaption>Battery</figcaption></figure>
+        <figure class="gauge around"><svg id="radar" viewBox="-100 -100 200 200" role="img" aria-label="Top view around the dog">
+        <circle r="96" class="r-back"/><circle r="32" class="r-ring"/><circle r="64" class="r-ring"/><circle r="96" class="r-edge"/>
+        <path d="M0-96V96M-96 0H96" class="r-ring"/>
+        <g id="r-head"><path d="M0 0L-49-83A96 96 0 0 1 49-83Z" class="r-cone"/></g>
+        <g id="r-dist" hidden><line x1="0" y1="0" x2="0" y2="-50" class="r-beam"/><rect x="-9" y="-52" width="18" height="4" class="r-hit"/></g>
+        <g id="r-scan"></g>
+        <g id="r-face"></g>
+        <g id="r-sound" hidden><path d="M-9-78L0-94L9-78Z" class="r-sound"/></g>
+        <path d="M0-13L7 9L0 5L-7 9Z" class="r-dog"/>
+      </svg><figcaption>Around, 3 m</figcaption></figure>
+      </div>
+      <div class="rows">
+        <div class="row" id="tile-heading"><span class="k">Heading</span><button class="btn-text" id="reset-heading" data-group="move" aria-label="Reset heading: make the current direction 0 degrees">Reset heading</button><b id="s-heading">—</b></div>
+        <div class="row" id="tile-sound"><span class="k">Sound</span><b id="s-sound">—</b></div>
+        <div class="row" id="tile-upright"><span class="k">Upright</span><b id="s-upright">—</b></div>
+        <div class="row" id="tile-faces"><span class="k">Faces</span><b id="s-faces">—</b></div>
+        <div class="row" id="tile-touch"><span class="k">Touch</span><b id="s-touch">—</b></div>
+        <div class="row"><span class="k">Lights</span><b id="light-current">—</b></div>
+      </div>
+    </div>
+    <div class="feeds">
+      <h2>Noticed <span>felt, heard, saw</span></h2>
+      <ul class="feed" id="senses" tabindex="0" aria-label="Noticed, newest first: touches, sounds, faces and bumps"></ul>
+      <h2>Log <span>what was sent and how it ended, newest first</span></h2>
+      <ul class="feed" id="log" tabindex="0" aria-label="Log, newest first: commands sent and their results"></ul>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="controls">
+    <div class="line">
+      <label for="command-input">Command</label>
+      <form id="command-form" autocomplete="off" aria-label="Command line">
+        <input id="command-input" type="text" maxlength="500" data-group="ctrl" placeholder="sit; look face; say Hello &amp; wag tail; forward 2" aria-label="Command line: one or more commands. Semicolon means then, ampersand means at the same time">
+        <button class="btn-run" id="command-run" type="submit" data-group="ctrl" aria-label="Run the command line">Run</button>
+      </form>
+    </div>
+    <form class="say-line" id="say-form" autocomplete="off" aria-label="Say: type a sentence and the dog speaks it">
+      <label for="say-input">Say</label>
+      <input id="say-input" type="text" maxlength="200" data-group="voice" placeholder="Hello, 你好" aria-label="Text for the dog to say out loud, English or Chinese">
+      <button class="btn-run" id="say-button" type="submit" data-group="voice" aria-label="Say the text out loud">Speak</button>
+    </form>
+    <p class="cap c-move"><b>Move</b> hold, or W A S D, to keep walking</p>
+    <p class="cap c-head"><b>Head</b> <span id="head-now"></span></p>
+    <p class="cap c-acts"><b>Actions</b> also work as command words: <b>;</b>then <b>&amp;</b>together</p>
+    <div class="pad move" role="group" aria-label="Move. Click walks the chosen steps, holding keeps walking">
+        <button class="btn btn-move" id="move-left" data-group="move" aria-label="Turn left while walking forward, by the selected number of steps">Turn left</button>
+        <button class="btn btn-move" id="move-forward" data-group="move" aria-label="Walk forward by the selected number of steps">Forward</button>
+        <button class="btn btn-move" id="move-right" data-group="move" aria-label="Turn right while walking forward, by the selected number of steps">Turn right</button>
+        <button class="btn btn-turn" id="turn-left-90" data-group="move" data-deg="-90" aria-label="Turn left 90 degrees">Left 90°</button>
+        <button class="btn btn-move" id="move-backward" data-group="move" aria-label="Walk backward by the selected number of steps">Backward</button>
+        <button class="btn btn-turn" id="turn-right-90" data-group="move" data-deg="90" aria-label="Turn right 90 degrees">Right 90°</button>
+        <button class="btn btn-turn" id="turn-left-45" data-group="move" data-deg="-45" aria-label="Turn left 45 degrees">Left 45°</button>
+        <button class="btn btn-turn" id="turn-180" data-group="move" data-deg="180" aria-label="Turn around 180 degrees">Turn 180°</button>
+        <button class="btn btn-turn" id="turn-right-45" data-group="move" data-deg="45" aria-label="Turn right 45 degrees">Right 45°</button>
+        <div class="turn-to" role="group" aria-label="Turn the body toward"><span>Turn to</span>
+          <button class="btn" id="turn-to-head" data-group="move" data-turnto="head" aria-label="Turn the body to where the head points">Head</button>
+          <button class="btn" id="turn-to-face" data-group="move" data-turnto="face" aria-label="Turn the body to the nearest face">Face</button>
+          <button class="btn" id="turn-to-sound" data-group="move" data-turnto="sound" aria-label="Turn the body to the last sound">Sound</button></div>
+        <button class="btn pick" data-group="move" id="steps-1" data-steps="1" aria-pressed="true" aria-label="1 step per click">1 step</button>
+        <button class="btn pick" data-group="move" id="steps-3" data-steps="3" aria-pressed="false" aria-label="3 steps per click">3 steps</button>
+        <button class="btn pick" data-group="move" id="steps-5" data-steps="5" aria-pressed="false" aria-label="5 steps per click">5 steps</button>
+    </div>
+    <div class="head-col" role="group" aria-label="Head, 15 degrees a click">
+      <div class="pad head">
+        <button class="btn" id="tilt-left" data-group="move" data-tilt="-20" aria-label="Tilt the head sideways to the left">Tilt left</button>
+        <button class="btn" id="head-up" data-group="move" aria-label="Head up 15 degrees">Look up</button>
+        <button class="btn" id="tilt-right" data-group="move" data-tilt="20" aria-label="Tilt the head sideways to the right">Tilt right</button>
+        <button class="btn" id="head-left" data-group="move" aria-label="Head left 15 degrees">Look left</button>
+        <button class="btn" id="head-center" data-group="move" aria-label="Center head">Center</button>
+        <button class="btn" id="head-right" data-group="move" aria-label="Head right 15 degrees">Look right</button>
+        <span></span>
+        <button class="btn" id="head-down" data-group="move" aria-label="Head down 15 degrees">Look down</button>
+        <span></span>
+      </div>
+      <div class="pair">
+        <button class="btn" id="look-face" data-group="move" data-look="face" aria-label="Look at the nearest face, once">Look at face</button>
+        <button class="btn" id="follow-face" data-group="move" aria-pressed="false" aria-label="Follow face: keep the head on the nearest face as it moves. Click again to stop">Follow face</button>
+        <button class="btn" id="look-sound" data-group="move" data-look="sound" aria-label="Look toward the last sound">Look at sound</button>
+        <button class="btn" id="scan" data-group="move" aria-label="Scan: sweep the head left to right, measure distances and find faces">Scan around</button>
+      </div>
+    </div>
+    <div class="actions" id="actions" role="group" aria-label="Actions"><!-- built from the dog's own ability list --></div>
+    <div class="sounds" id="sounds" role="group" aria-label="Sounds without moving"><span>Sounds</span></div>
+    <div class="side">
+      <div class="pair main-pair">
+        <button class="btn btn-estop" id="btn-estop" aria-label="Emergency stop: halt all motion now">E-STOP <small>Space</small></button>
+        <button class="btn btn-engage" id="btn-engage" data-group="ctrl" aria-label="Engage: power servos and stand up">ENGAGE</button>
+      </div>
+      <p class="cap"><b>Speed</b> seconds per step</p>
+      <div class="pad" role="group" aria-label="Walking speed, seconds per step">
+        <button class="btn pick" id="speed-90" data-group="ctrl" data-speed="90" aria-label="Walking speed careful, about 5.3 seconds per step">Careful 5.3</button>
+        <button class="btn pick" id="speed-95" data-group="ctrl" data-speed="95" aria-label="Walking speed slow, about 2.9 seconds per step">Slow 2.9</button>
+        <button class="btn pick" id="speed-98" data-group="ctrl" data-speed="98" aria-label="Walking speed normal, about 1.5 seconds per step">Normal 1.5</button>
+      </div>
+      <div class="colors styles" role="group" aria-label="Light style">
+        <span>Lights</span>
+        <button class="btn pick" id="light-style-breath" data-group="lights" data-style="breath" aria-pressed="true" aria-label="Light style Breath: slow pulse">Breath</button>
+        <button class="btn pick" id="light-style-boom" data-group="lights" data-style="boom" aria-pressed="false" aria-label="Light style Boom: flash">Boom</button>
+        <button class="btn pick" id="light-style-steady" data-group="lights" data-style="monochromatic" aria-pressed="false" aria-label="Light style Steady">Steady</button>
+      </div>
+      <div class="colors" role="group" aria-label="Light colour">
+        <button class="btn btn-color" id="light-red" data-group="lights" data-color="red" aria-label="Light red"><span class="sw" style="--c:#ef4444"></span>Red</button>
+        <button class="btn btn-color" id="light-green" data-group="lights" data-color="green" aria-label="Light green"><span class="sw" style="--c:#22c55e"></span>Green</button>
+        <button class="btn btn-color" id="light-blue" data-group="lights" data-color="blue" aria-label="Light blue"><span class="sw" style="--c:#3b82f6"></span>Blue</button>
+        <button class="btn btn-color" id="light-yellow" data-group="lights" data-color="yellow" aria-label="Light yellow"><span class="sw" style="--c:#facc15"></span>Yellow</button>
+        <button class="btn btn-color" id="light-pink" data-group="lights" data-color="pink" aria-label="Light pink"><span class="sw" style="--c:#f472b6"></span>Pink</button>
+        <button class="btn btn-color" id="light-cyan" data-group="lights" data-color="cyan" aria-label="Light cyan"><span class="sw" style="--c:#22d3ee"></span>Cyan</button>
+        <button class="btn btn-color" id="light-white" data-group="lights" data-color="white" aria-label="Light white"><span class="sw" style="--c:#f8fafc"></span>White</button>
+        <button class="btn btn-color" id="light-off" data-group="lights" data-color="black" aria-label="Lights off"><span class="sw sw-off"></span>Off</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guide overlay: covers the main area only, so ENGAGE / E-STOP stay reachable -->
+  <div class="guide-overlay" id="guide-overlay" hidden role="dialog" aria-label="Operator guide">
+    <div class="guide-bar">
+      <h2>Operator Guide</h2>
+      <span class="panel-note">The controls below stay usable while this is open.</span>
+      <button class="btn btn-close" id="guide-close" aria-label="Close guide">Close guide</button>
+    </div>
+    <iframe id="guide-frame" data-guide="/guide.html" title="Operator guide" src="about:blank"></iframe>
+  </div>
+</main>
+<script src="/vendor/anime.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
